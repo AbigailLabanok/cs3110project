@@ -308,15 +308,3 @@ let is_open e day t =
   List.exists
     (fun (days, opens, closes) -> List.mem day days && opens <= t && t < closes)
     e.hours
-
-type meal_plan = {
-  plan_name : string;
-  swipes_per_week : int option;
-  brbs : float;
-}
-
-let meal_plans =
-  [
-    { plan_name = "Unlimited"; swipes_per_week = None; brbs = 400.0 };
-    (* TODO: Add more meal plans*)
-  ]
