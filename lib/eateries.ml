@@ -23,9 +23,11 @@ let every_day = Schedule.weekdays
 let weekdays_only = [ Monday; Tuesday; Wednesday; Thursday; Friday ]
 let mon_to_thu = [ Monday; Tuesday; Wednesday; Thursday ]
 let weekends = [ Saturday; Sunday ]
+let fri_sat = [ Friday; Saturday ]
+let mon_to_sat = Saturday :: weekdays_only
+let sun_to_thu = Sunday :: mon_to_thu
 
 let eateries =
-  (*TODO: Add more eateries, fix hours*)
   Navigation.
     [
       (* North *)
@@ -66,6 +68,12 @@ let eateries =
             (weekdays_only, hm 8 0, hm 10 0);
             (every_day, hm 10 0, hm 24 0);
           ];
+      };
+      {
+        name = "Novick's Cafe";
+        region = North;
+        kind = Cafe;
+        hours = [ (every_day, hm 8 0, hm 17 0) ];
       };
       (* West *)
       {
@@ -115,6 +123,18 @@ let eateries =
             (every_day, hm 17 0, hm 20 0);
           ];
       };
+      {
+        name = "104West!";
+        region = West;
+        kind = Dining_hall;
+        hours =
+          [
+            (Sunday :: weekdays_only, hm 11 0, hm 14 0);
+            (Sunday :: mon_to_thu, hm 17 0, hm 19 0);
+            ([ Saturday ], hm 12 30, hm 14 0);
+            ([ Saturday ], hm 19 30, hm 20 30);
+          ];
+      };
       (* Central *)
       {
         name = "Okenshields";
@@ -156,12 +176,131 @@ let eateries =
         kind = Cafe;
         hours = [ (weekdays_only, hm 8 30, hm 18 0) ];
       };
+      {
+        name = "Mac's Cafe";
+        region = Central;
+        kind = Cafe;
+        hours =
+          [ (mon_to_thu, hm 8 0, hm 19 30); ([ Friday ], hm 8 0, hm 17 30) ];
+      };
+      {
+        name = "Bus Stop Bagels";
+        region = Central;
+        kind = Cafe;
+        hours = [ (weekdays_only, hm 7 0, hm 15 0) ];
+      };
+      {
+        name = "Straight from the Market";
+        region = Central;
+        kind = Cafe;
+        hours = [ (weekdays_only, hm 11 0, hm 18 0) ];
+      };
+      {
+        name = "Goldie's Cafe";
+        region = Central;
+        kind = Cafe;
+        hours = [ (mon_to_thu, hm 8 0, hm 18 0); ([ Friday ], hm 8 0, hm 17 0) ];
+      };
       (* Collegetown *)
       {
         name = "Collegetown Bagels";
         region = Collegetown;
         kind = Off_campus;
         hours = [ (every_day, hm 6 30, hm 24 0) ];
+      };
+      {
+        name = "Asian Chili Spot";
+        region = Collegetown;
+        kind = Off_campus;
+        hours =
+          [
+            (mon_to_thu, hm 11 0, hm 22 0);
+            (fri_sat, hm 11 0, hm 22 30);
+            ([ Sunday ], hm 11 30, hm 22 0);
+          ];
+      };
+      {
+        name = "Pho Time";
+        region = Collegetown;
+        kind = Off_campus;
+        hours =
+          [
+            (mon_to_thu, hm 11 0, hm 22 0);
+            (fri_sat, hm 11 0, hm 22 30);
+            ([ Sunday ], hm 11 30, hm 22 0);
+          ];
+      };
+      {
+        name = "Dos Amigos";
+        region = Collegetown;
+        kind = Off_campus;
+        hours =
+          [
+            ([ Tuesday; Wednesday ], hm 11 0, hm 22 0);
+            (fri_sat, hm 11 0, hm 23 0);
+            ([ Sunday ], hm 11 0, hm 23 0);
+          ];
+      };
+      {
+        name = "Fusia Bento Bar";
+        region = Collegetown;
+        kind = Off_campus;
+        hours =
+          [ (mon_to_sat, hm 11 0, hm 22 30); ([ Sunday ], hm 11 30, hm 22 0) ];
+      };
+      {
+        name = "Gangnam Station";
+        region = Collegetown;
+        kind = Off_campus;
+        hours =
+          [
+            (every_day, hm 11 0, hm 15 0);
+            (mon_to_sat, hm 16 0, hm 21 0);
+            ([ Sunday ], hm 16 0, hm 20 30);
+          ];
+      };
+      {
+        name = "BiBiBowl";
+        region = Collegetown;
+        kind = Off_campus;
+        hours = [ (every_day, hm 11 0, hm 21 30) ];
+      };
+      {
+        name = "Pokelava";
+        region = Collegetown;
+        kind = Off_campus;
+        hours = [ (sun_to_thu, hm 11 0, hm 21 0); (fri_sat, hm 11 0, hm 21 30) ];
+      };
+      {
+        name = "Oishii Bowl";
+        region = Collegetown;
+        kind = Off_campus;
+        hours =
+          [ (mon_to_sat, hm 11 0, hm 21 0); ([ Sunday ], hm 12 0, hm 21 0) ];
+      };
+      {
+        name = "Thai Joy";
+        region = Collegetown;
+        kind = Off_campus;
+        hours =
+          [
+            (mon_to_thu, hm 11 0, hm 22 30);
+            (fri_sat, hm 11 0, hm 23 0);
+            ([ Sunday ], hm 12 0, hm 22 0);
+          ];
+      };
+      {
+        name = "Xi'an Street Food";
+        region = Collegetown;
+        kind = Off_campus;
+        hours = [ (sun_to_thu, hm 11 0, hm 21 30); (fri_sat, hm 11 0, hm 22 0) ];
+      };
+      {
+        name = "Sangam Indian";
+        region = Collegetown;
+        kind = Off_campus;
+        hours =
+          [ (every_day, hm 11 30, hm 15 0); (every_day, hm 17 0, hm 22 0) ];
       };
     ]
 

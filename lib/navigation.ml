@@ -50,6 +50,22 @@ let buildings =
     ("snee hall", Central);
     ("bard hall", Central);
     ("stocking hall", Central);
+    ("caldwell hall", Central);
+    ("barnes hall", Central);
+    ("gates hall", Central);
+    ("milstein hall", Central);
+    ("tjaden hall", Central);
+    ("sibley hall", Central);
+    ("rand hall", Central);
+    ("willard straight hall", Central);
+    ("anabel taylor hall", Central);
+    ("teagle hall", Central);
+    ("grumman squash courts", Central);
+    ("robert purcell community center", North);
+    ("helen newman hall", North);
+    ("bartels hall", Central);
+    ("lynah rink", Central);
+    ("noyes community recreation center", West);
   ]
 
 (* [matches_building loc name] is whether lowercase [loc] is exactly [name] or
