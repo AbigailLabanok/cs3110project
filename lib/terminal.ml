@@ -1,9 +1,13 @@
+(** Printing messages to the user and reading their input in the terminal. *)
+
+(** [welcome_msg ()] prints the program's title and a one-line description. *)
 let welcome_msg () =
   print_endline "CORNELL MEAL PLANNER";
   print_endline
     "This program helps Cornell students plan meals by using class schedules.";
   print_endline ""
 
+(** [instructions ()] prints the steps for using the program. *)
 let instructions () =
   print_endline "Instructions:";
   print_endline "1. Input your scheduler as an .ics file path.";
@@ -11,14 +15,32 @@ let instructions () =
   print_endline "3. Receive your personalized meal plan.";
   print_endline ""
 
+(** [ask_user question] prints [question] followed by a space and returns the
+    next line the user types. Raises [End_of_file] if there is no more input. *)
 let ask_user question =
   print_string (question ^ " ");
   flush stdout;
   read_line ()
 
-(** [missing_meal_periods schedule slots] returns a list of all the meal periods
-    (breakfast, lunch, and dinner) where there is not suitable meal slot
-    throughout the whole week. *)
+(** [ask_strategy ()] prints every strategy in [Strategy.all] with its
+    description and asks the user to choose one by name, asking again until the
+    name matches a strategy. Returns the chosen strategy. Raises [End_of_file]
+    if the input ends before a valid name is entered. *)
+let rec ask_strategy () =
+  print_endline "Meal strategies:";
+  List.iter
+    (fun s -> Printf.printf "- %s: %s\n" s.Strategy.name s.Strategy.description)
+    Strategy.all;
+  match Strategy.of_name (ask_user "Enter a strategy:") with
+  | Some s -> s
+  | None ->
+      print_endline "Unknown strategy, please try again.";
+      ask_strategy ()
+
+(** [missing_meal_periods schedule slots] is every [(meal, day)] pair, for each
+    day in [schedule] and each meal period in [Planner.meal_periods], such that
+    no slot in [slots] on [day] lies within that meal period. Pairs are in order
+    by day and then by meal period. *)
 let missing_meal_periods schedule slots =
   List.concat_map
     (fun (day, meetings) ->
@@ -35,6 +57,9 @@ let missing_meal_periods schedule slots =
           if has_slot then None else Some (meal, day)))
     schedule
 
+(** [meal_period_name slot] is the capitalized name of the meal period in
+    [Planner.meal_periods] that [slot] lies within, such as ["Lunch"]. Raises
+    [Invalid_argument] if [slot] does not lie within any meal period. *)
 let meal_period_name slot =
   match
     List.find_opt
@@ -46,7 +71,16 @@ let meal_period_name slot =
   | Some (name, _, _) -> String.capitalize_ascii name
   | None -> invalid_arg "Meal slot does not fall within any meal period"
 
-let display_meal_plan schedule slots =
+(** [display_meal_plan schedule strategy slots] prints the meal plan for
+    [slots]. It first prints a message recommending packing a meal for each day
+    of [schedule] and each meal period (breakfast, lunch or dinner) that has no
+    slot in [slots]. Then, for each slot in order, it prints the day, meal
+    period, available time, break length, the classes before and after it if
+    any, and up to five eateries from [Planner.allowed_eateries] that [strategy]
+    allows. Prints ["No meal times found."] if there are no slots and no missing
+    meal periods. Requires: every slot in [slots] lies within one of
+    [Planner.meal_periods]. *)
+let display_meal_plan schedule strategy slots =
   print_endline "";
   print_endline "Your Suggested Meal Plan:";
 
@@ -85,7 +119,9 @@ let display_meal_plan schedule slots =
               c.Schedule.location
         | None -> ());
 
-        let eateries = Planner.allowed_eateries slot in
+        let eateries =
+          Strategy.filter strategy (Planner.allowed_eateries slot)
+        in
 
         print_endline "Suggested eateries:";
 

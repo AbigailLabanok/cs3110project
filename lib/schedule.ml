@@ -1,3 +1,5 @@
+(** The types used to represent a student's weekly class schedule. *)
+
 type weekday =
   | Monday
   | Tuesday
@@ -8,12 +10,15 @@ type weekday =
   | Sunday
 
 type time = int
+(** Minutes since midnight, from 0 through 1439. *)
 
 type meeting_type =
   | Lecture
   | Discussion
   | Seminar
   | Other of string
+      (** The kind of a class meeting. [Other s] is any kind not listed, named
+          [s]. *)
 
 type class_meeting = {
   name : string;
@@ -22,12 +27,18 @@ type class_meeting = {
   start_time : time;
   end_time : time;
 }
+(** This represents one class session: the course [name], its [meeting_type] and
+    [location], and its [start_time] and [end_time] on that day. *)
 
 type weekly_schedule = (weekday * class_meeting list) list
+(** A typical teaching week: Monday through Sunday, each appearing once,
+    including empty days, with class meetings sorted by start time. *)
 
-let weekdays = [ Monday; Tuesday; Wednesday; Thursday; Friday; Saturday; Sunday ]
+(** [weekdays] is all seven days, in order from Monday to Sunday. *)
+let weekdays =
+  [ Monday; Tuesday; Wednesday; Thursday; Friday; Saturday; Sunday ]
 
-(** [day_name day] is the full English name of [day]. *)
+(** [day_name day] is the full English name of [day] *)
 let day_name = function
   | Monday -> "Monday"
   | Tuesday -> "Tuesday"
@@ -37,13 +48,14 @@ let day_name = function
   | Saturday -> "Saturday"
   | Sunday -> "Sunday"
 
-(** [meeting_type_name kind] is the display name of [kind]. *)
+(** [meeting_type_name kind] is the display name of [kind]. [Other s] is
+    displayed as [s]. *)
 let meeting_type_name = function
   | Lecture -> "Lecture"
   | Discussion -> "Discussion"
   | Seminar -> "Seminar"
   | Other name -> name
 
-(** [format_time time] formats minutes since midnight as 24-hour HH:MM. Requires
-    [0 <= time < 1440]. *)
+(** [format_time time] is [time] written as a 24-hour time in the form
+    ["HH:MM"], such as ["09:05"]. Requires: [0 <= time < 1440]. *)
 let format_time time = Printf.sprintf "%02d:%02d" (time / 60) (time mod 60)
