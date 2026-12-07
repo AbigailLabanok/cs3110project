@@ -125,8 +125,12 @@ OK`:
 To see test coverage, run:
 
 ```sh
-rm -f bisect*.coverage
-dune test --instrument-with bisect_ppx --force
+rm -f bisect*.coverage test/bisect*.coverage
+cd test
+dune exec --instrument-with bisect_ppx ./test_BigRedMealPlanner.exe
+dune exec --instrument-with bisect_ppx ./test_planner.exe
+mv bisect*.coverage ..
+cd ..
 bisect-ppx-report html
 ```
 
