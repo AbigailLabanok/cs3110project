@@ -7,7 +7,17 @@ type meal_slot = {
 }
 
 let short_break_minutes = 60
-let minimum_meal_slot = 60
+let minimum_meal_slot = 40
+
+(** [meal_periods] is a list of tuples of the form
+    [(name, start_time, end_time)] representing the three meal periods:
+    breakfast, lunch, and dinner. *)
+let meal_periods =
+  [
+    ("breakfast", 7 * 60, 10 * 60);
+    ("lunch", 11 * 60, 15 * 60);
+    ("dinner", 16 * 60, 21 * 60);
+  ]
 
 (** [slot_length slot] returns the amount of time, in minutes, from the start to
     the end of the slot. *)
@@ -84,8 +94,48 @@ let slots_for_day day meetings =
       in
       loop first first.Schedule.end_time [] remaining
 
+(** [slots_in_time_period day meetings (period_start, period_end)] finds the
+    possible meal slots within a certain meal period (breakfast, lunch, or
+    dinner) given the meetings on a given day. *)
+let slots_in_time_period day meetings (_, period_start, period_end) =
+  (* [add_slot start_time end_time before after slots] adds a meal slot to a
+     list of given slots if it is long enough to be considered a valid minimum
+     meal slot. *)
+  let add_slot start_time end_time before after slots =
+    if end_time - start_time >= minimum_meal_slot then
+      { day; start_time; end_time; before; after } :: slots
+    else slots
+  in
+  (* [loop current_time before slots] recursively builds a list of meal slots
+     using add_slot as a helper function. *)
+  let rec loop current_time before slots = function
+    | [] -> add_slot current_time period_end before None slots |> List.rev
+    | meeting :: rest ->
+        if meeting.Schedule.end_time <= current_time then
+          loop current_time (Some meeting) slots rest
+        else if meeting.Schedule.start_time >= period_end then
+          add_slot current_time period_end before (Some meeting) slots
+          |> List.rev
+        else if meeting.Schedule.start_time > current_time then
+          let gap_end = min period_end meeting.Schedule.start_time in
+          let slots =
+            add_slot current_time gap_end before (Some meeting) slots
+          in
+          if meeting.Schedule.end_time >= period_end then List.rev slots
+          else
+            loop
+              (max current_time meeting.Schedule.end_time)
+              (Some meeting) slots rest
+        else if meeting.Schedule.end_time >= period_end then List.rev slots
+        else loop meeting.Schedule.end_time (Some meeting) slots rest
+  in
+  loop period_start None [] meetings
+
 (** [find_meal_slots schedule] is the free periods in [schedule] where a meal
     could fit, in order by day and then by start time. *)
 let find_meal_slots schedule =
-  List.concat_map (fun (day, meetings) -> slots_for_day day meetings) schedule
+  List.concat_map
+    (fun (day, meetings) ->
+      List.concat_map (slots_in_time_period day meetings) meal_periods)
+    schedule
   |> List.filter (fun slot -> slot_length slot >= minimum_meal_slot)

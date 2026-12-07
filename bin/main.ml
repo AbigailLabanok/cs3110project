@@ -12,7 +12,7 @@ let () =
     print_endline "Schedule saved to output/schedule.csv";
 
     let meal_slots = Planner.find_meal_slots schedule in
-    Terminal.display_meal_plan meal_slots
+    Terminal.display_meal_plan schedule meal_slots
   with Sys_error message | Invalid_argument message ->
     prerr_endline ("Error: " ^ message);
     exit 1
