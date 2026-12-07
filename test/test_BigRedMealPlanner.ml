@@ -93,6 +93,13 @@ let region_cases =
     ("unknown building", "Atlantis Hall 1", None);
     ("online class", "Online", None);
     ("a longer word that starts with a building name", "Ives Hallway 3", None);
+    ("a North Campus building", "Helen Newman Hall 101", Some Navigation.North);
+    ( "the community center on North Campus",
+      "Robert Purcell Community Center",
+      Some Navigation.North );
+    ( "a West Campus building",
+      "Noyes Community Recreation Center",
+      Some Navigation.West );
   ]
 
 (** [make_region_test (label, location, expected)] is a test that

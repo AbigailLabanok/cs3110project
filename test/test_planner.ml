@@ -99,6 +99,32 @@ let two_class_monday =
         ] );
     ]
 
+let helen_newman = meeting "PE 1100" "Helen Newman Hall 101" 600 650
+let noyes = meeting "PE 1200" "Noyes Community Recreation Center" 700 750
+let purcell = meeting "AEM 2000" "Robert Purcell Community Center" 700 750
+
+let region_tests =
+  [
+    ( "a short slot between a North and a West class allows both" >:: fun _ ->
+      let regions =
+        Planner.allowed_regions
+          (slot Schedule.Monday 650 700 (Some helen_newman) (Some noyes))
+      in
+      assert_equal
+        (Some [ Navigation.North; Navigation.West ])
+        (Option.map (List.sort compare) regions) );
+    ( "a short slot between two North classes only allows North eateries"
+    >:: fun _ ->
+      let eateries =
+        Planner.allowed_eateries
+          (slot Schedule.Monday 650 700 (Some helen_newman) (Some purcell))
+      in
+      assert_bool "no North eatery is open at 10:50 on Monday" (eateries <> []);
+      assert_bool "an eatery outside North was allowed"
+        (List.for_all (fun e -> e.Eateries.region = Navigation.North) eateries)
+    );
+  ]
+
 let find_slot_tests =
   [
     ( "slots lie in gaps between classes (two-class Monday)" >:: fun _ ->
@@ -142,6 +168,7 @@ let suite =
   "planner"
   >::: [
          "slots and regions" >::: slot_tests;
+         "regions" >::: region_tests;
          "find_meal_slots" >::: find_slot_tests;
          "allowed_eateries" >::: eatery_tests;
        ]
