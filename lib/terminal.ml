@@ -59,7 +59,7 @@ let meal_period_name slot =
   | Some (name, _, _) -> String.capitalize_ascii name
   | None -> invalid_arg "Meal slot does not fall within any meal period"
 
-let display_meal_plan schedule slots =
+let display_meal_plan schedule strategy slots =
   print_endline "";
   print_endline "Your Suggested Meal Plan:";
 
