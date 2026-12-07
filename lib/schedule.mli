@@ -27,18 +27,18 @@ type class_meeting = {
   start_time : time;
   end_time : time;
 }
-(** One class session: the course [name], its [meeting_type] and [location], and
-    its [start_time] and [end_time] on that day. *)
+(** This represents one class session: the course [name], its [meeting_type] and
+    [location], and its [start_time] and [end_time] on that day. *)
 
 type weekly_schedule = (weekday * class_meeting list) list
 (** A typical teaching week: Monday through Sunday, each appearing once,
-    including empty days, with meetings sorted by start time. *)
+    including empty days, with class meetings sorted by start time. *)
 
 val weekdays : weekday list
 (** [weekdays] is all seven days, in order from Monday to Sunday. *)
 
 val day_name : weekday -> string
-(** [day_name day] is the full English name of [day], such as ["Monday"]. *)
+(** [day_name day] is the full English name of [day] *)
 
 val meeting_type_name : meeting_type -> string
 (** [meeting_type_name kind] is the display name of [kind]. [Other s] is

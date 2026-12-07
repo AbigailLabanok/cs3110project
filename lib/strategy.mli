@@ -38,5 +38,5 @@ val all : t list
 (** [all] is every strategy, in the order to list them to the user. *)
 
 val of_name : string -> t option
-(** [of_name n] is the strategy in [all] whose [name] is [n], ignoring case and
-    surrounding spaces, or [None] if there is none. *)
+(** [of_name n] is the strategy in [all] whose [name] is [n], or [None] if there
+    is none. *)

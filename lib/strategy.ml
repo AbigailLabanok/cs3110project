@@ -77,8 +77,8 @@ let all =
     save_cash_and_swipes;
   ]
 
-(** [of_name n] is the strategy in [all] whose [name] is [n], ignoring case and
-    surrounding spaces, or [None] if there is none. *)
+(** [of_name n] is the strategy in [all] whose [name] is [n], or [None] if there
+    is none. *)
 let of_name n =
   let n = String.lowercase_ascii (String.trim n) in
   List.find_opt (fun s -> s.name = n) all

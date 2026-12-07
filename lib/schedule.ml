@@ -7,7 +7,7 @@ type weekday =
   | Thursday
   | Friday
   | Saturday
-  | Sunday  (** A day of the week. *)
+  | Sunday
 
 type time = int
 (** Minutes since midnight, from 0 through 1439. *)
@@ -27,18 +27,18 @@ type class_meeting = {
   start_time : time;
   end_time : time;
 }
-(** One class session: the course [name], its [meeting_type] and [location], and
-    its [start_time] and [end_time] on that day. *)
+(** This represents one class session: the course [name], its [meeting_type] and
+    [location], and its [start_time] and [end_time] on that day. *)
 
 type weekly_schedule = (weekday * class_meeting list) list
 (** A typical teaching week: Monday through Sunday, each appearing once,
-    including empty days, with meetings sorted by start time. *)
+    including empty days, with class meetings sorted by start time. *)
 
 (** [weekdays] is all seven days, in order from Monday to Sunday. *)
 let weekdays =
   [ Monday; Tuesday; Wednesday; Thursday; Friday; Saturday; Sunday ]
 
-(** [day_name day] is the full English name of [day], such as ["Monday"]. *)
+(** [day_name day] is the full English name of [day] *)
 let day_name = function
   | Monday -> "Monday"
   | Tuesday -> "Tuesday"
