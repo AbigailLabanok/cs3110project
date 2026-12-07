@@ -13,9 +13,10 @@ type t = {
 (** A strategy with its [name] as the user types it, a [description] shown to
     the user, and the eatery types it allows, [valid]. *)
 
-(** [filter s eateries] is the eateries in [eateries] whose type is in
-    [s.valid], in their original order. *)
-let filter s eateries = List.filter (fun e -> List.mem e.kind s.valid) eateries
+(** [filter strategy eateries] is the eateries in [eateries] whose type is in
+    [strategy.valid], in their original order. *)
+let filter strategy eateries =
+  List.filter (fun e -> List.mem e.kind strategy.valid) eateries
 
 (** [save_brbs] saves BRBs. Valid: dining halls and off-campus eateries. *)
 let save_brbs =
@@ -77,8 +78,8 @@ let all =
     save_cash_and_swipes;
   ]
 
-(** [of_name n] is the strategy in [all] whose [name] is [n], or [None] if there
-    is none. *)
-let of_name n =
-  let n = String.lowercase_ascii (String.trim n) in
-  List.find_opt (fun s -> s.name = n) all
+(** [of_name name] is the strategy in [all] whose [name] is [name], or [None] if
+    there is none. *)
+let of_name name =
+  let name = String.lowercase_ascii (String.trim name) in
+  List.find_opt (fun s -> s.name = name) all

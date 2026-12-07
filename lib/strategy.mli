@@ -12,8 +12,8 @@ type t = {
     the user, and the eatery types it allows, [valid]. *)
 
 val filter : t -> Eateries.eatery list -> Eateries.eatery list
-(** [filter s eateries] is the eateries in [eateries] whose type is in
-    [s.valid], in their original order. *)
+(** [filter strategy eateries] is the eateries in [eateries] whose type is in
+    [strategy.valid], in their original order. *)
 
 val save_brbs : t
 (** [save_brbs] saves BRBs. Valid: dining halls and off-campus eateries. *)
@@ -38,5 +38,5 @@ val all : t list
 (** [all] is every strategy, in the order to list them to the user. *)
 
 val of_name : string -> t option
-(** [of_name n] is the strategy in [all] whose [name] is [n], or [None] if there
-    is none. *)
+(** [of_name name] is the strategy in [all] whose [name] is [name], or [None] if
+    there is none. *)

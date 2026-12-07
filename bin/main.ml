@@ -16,9 +16,6 @@ let () =
   let schedule = ask_for_schedule () in
 
   try
-    Schedule_csv.write_file "schedule.csv" schedule;
-    print_endline "Schedule saved to output/schedule.csv";
-
     let strategy = Terminal.ask_strategy () in
     let meal_slots = Planner.find_meal_slots schedule in
     Terminal.display_meal_plan schedule strategy meal_slots
