@@ -30,13 +30,6 @@ let with_temp_file contents f =
     file containing [contents]. *)
 let parse_string contents = with_temp_file contents Ics_parser.parse_file
 
-(** [read_file path] is the entire contents of the file at [path]. *)
-let read_file path =
-  let channel = open_in_bin path in
-  Fun.protect
-    ~finally:(fun () -> close_in_noerr channel)
-    (fun () -> really_input_string channel (in_channel_length channel))
-
 (** [expect_invalid_argument f] passes if [f ()] raises [Invalid_argument] and
     fails otherwise. *)
 let expect_invalid_argument f =
@@ -571,6 +564,11 @@ let parser_properties =
       (fun specs -> parse_string (ics_of_specs specs) = model_schedule specs);
   ]
 
+let qcheck_tests =
+  List.map QCheck_runner.to_ounit2_test
+    (navigation_properties @ eateries_properties @ strategy_properties
+   @ parser_properties)
+
 let tests =
   "BigRedMealPlanner"
   >::: [
@@ -579,6 +577,7 @@ let tests =
          "Eateries" >::: eateries_tests;
          "Strategy" >::: strategy_tests;
          "Ics_parser" >::: parser_tests;
+         "Properties" >::: qcheck_tests;
        ]
 
 let _ = run_test_tt_main tests

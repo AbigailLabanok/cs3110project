@@ -5,6 +5,7 @@
 /.aws/
 /data/*
 !/data/2026FA_Schedule_example.ics
+!/data/example_*.ics
 /output/*
 !/output/2026FA_Schedule_example.csv
 /_coverage/
