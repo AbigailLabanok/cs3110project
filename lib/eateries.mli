@@ -19,13 +19,3 @@ val eateries : eatery list
 val is_open : eatery -> Schedule.weekday -> Schedule.time -> bool
 (** [is_open e day t] is whether some [(days, opens, closes)] in [e.hours] has
     [day] in [days] and [opens <= t < closes]. *)
-
-type meal_plan = {
-  plan_name : string;
-  swipes_per_week : int option;
-  brbs : float;
-}
-
-val meal_plans : meal_plan list
-(** The meal plans a student can choose from. [swipes_per_week = None] means
-    unlimited swipes. *)

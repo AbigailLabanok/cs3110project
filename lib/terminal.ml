@@ -48,7 +48,18 @@ let missing_meal_periods schedule slots =
           if has_slot then None else Some (meal, day)))
     schedule
 
-let display_meal_plan schedule strategy slots =
+let meal_period_name slot =
+  match
+    List.find_opt
+      (fun (_, start_time, end_time) ->
+        slot.Planner.start_time >= start_time
+        && slot.Planner.end_time <= end_time)
+      Planner.meal_periods
+  with
+  | Some (name, _, _) -> String.capitalize_ascii name
+  | None -> invalid_arg "Meal slot does not fall within any meal period"
+
+let display_meal_plan schedule slots =
   print_endline "";
   print_endline "Your Suggested Meal Plan:";
 
@@ -69,8 +80,9 @@ let display_meal_plan schedule strategy slots =
         let start_time = Schedule.format_time slot.Planner.start_time in
         let end_time = Schedule.format_time slot.Planner.end_time in
         let duration = Planner.slot_length slot in
+        let meal_period = meal_period_name slot in
 
-        Printf.printf "\n%s\n" day;
+        Printf.printf "\n%s - %s\n" day meal_period;
         Printf.printf "Available time: %s - %s\n" start_time end_time;
         Printf.printf "Break length: %d minutes\n" duration;
 
