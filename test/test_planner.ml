@@ -203,6 +203,78 @@ let period_tests =
       assert_equal expected (monday_times meetings) ~printer:string_of_times)
     period_cases
 
+(** [times_on day schedule] is the [(start, finish)] of each meal slot on [day]
+    that [Planner.find_meal_slots] finds for [schedule]. *)
+let times_on day schedule =
+  Planner.find_meal_slots schedule
+  |> List.filter (fun s -> s.Planner.day = day)
+  |> List.map (fun s -> (s.Planner.start_time, s.Planner.end_time))
+
+(* Example schedules in data/. Meal periods are breakfast 420-600, lunch 600-900
+   and dinner 900-1260 minutes; slots need at least 40 minutes. Expected slots
+   are worked out by hand from the class times in each file.
+
+   example_back_to_back.ics: classes on Monday, Wednesday and Friday at
+   08:00-08:50, 09:05-09:55, 10:10-11:00, 11:15-12:05, 12:20-13:10, 13:25-14:15
+   and 14:30-15:20, each separated by 15 minutes.
+
+   example_one_class.ics: one class, Thursday 13:25-14:40.
+
+   example_early_late.ics: Tuesday and Thursday classes at 07:30-08:45 and
+   18:00-19:15. *)
+let example_cases =
+  Schedule.
+    [
+      ( "back-to-back Monday has only a short breakfast and a dinner slot",
+        "../data/example_back_to_back.ics",
+        Monday,
+        [ (420, 480); (920, 1260) ] );
+      ( "back-to-back Friday has the same slots as Monday",
+        "../data/example_back_to_back.ics",
+        Friday,
+        [ (420, 480); (920, 1260) ] );
+      ( "back-to-back Tuesday has no classes, so all three periods are free",
+        "../data/example_back_to_back.ics",
+        Tuesday,
+        [ (420, 600); (600, 900); (900, 1260) ] );
+      ( "a single class leaves the rest of its day free",
+        "../data/example_one_class.ics",
+        Thursday,
+        [ (420, 600); (600, 805); (900, 1260) ] );
+      ( "a single class leaves other days completely free",
+        "../data/example_one_class.ics",
+        Monday,
+        [ (420, 600); (600, 900); (900, 1260) ] );
+      ( "an early class drops the 30 minutes before it and a late class splits \
+         dinner",
+        "../data/example_early_late.ics",
+        Tuesday,
+        [ (525, 600); (600, 900); (900, 1080); (1155, 1260) ] );
+    ]
+
+let example_tests =
+  List.map
+    (fun (label, path, day, expected) ->
+      label >:: fun _ ->
+      assert_equal expected
+        (times_on day (Ics_parser.parse_file path))
+        ~printer:string_of_times)
+    example_cases
+  @ [
+      ( "example schedules give 18, 21 and 23 slots in the week" >:: fun _ ->
+        assert_equal [ 18; 21; 23 ]
+          (List.map
+             (fun path ->
+               List.length
+                 (Planner.find_meal_slots (Ics_parser.parse_file path)))
+             [
+               "../data/example_back_to_back.ics";
+               "../data/example_one_class.ics";
+               "../data/example_early_late.ics";
+             ])
+          ~printer:(fun l -> String.concat "; " (List.map string_of_int l)) );
+    ]
+
 let eatery_tests =
   [
     ( "allowed_eateries is non-empty for a noon slot" >:: fun _ ->
@@ -219,6 +291,7 @@ let suite =
          "find_meal_slots" >::: find_slot_tests;
          "meal periods" >::: period_tests;
          "allowed_eateries" >::: eatery_tests;
+         "example schedules" >::: example_tests;
        ]
 
 let _ = run_test_tt_main suite
