@@ -17,15 +17,16 @@ let meeting name location start_time end_time =
 let slot day start_time end_time before after =
   { Planner.day; start_time; end_time; before; after }
 
-let ives = meeting "CS 4820" "Ives Hall 305" 545 595
-let upson = meeting "CS 4820" "Upson Hall 142" 610 685
-
 (** [schedule_of_assoc assoc] is a seven-day schedule using [assoc]; other days
     are empty. *)
 let schedule_of_assoc assoc =
   List.map
     (fun d -> (d, try List.assoc d assoc with Not_found -> []))
     Schedule.weekdays
+
+(** Classes whose times line up with the slots below: [before_class] ends when a
+    slot starts and the class after it starts when the slot ends. *)
+let before_class = meeting "A" "Ives Hall 305" 600 700
 
 let slot_tests =
   [
@@ -36,17 +37,19 @@ let slot_tests =
     ( "a long slot allows any region" >:: fun _ ->
       assert_equal None
         (Planner.allowed_regions
-           (slot Schedule.Monday 700 790 (Some ives) (Some upson))) );
+           (slot Schedule.Monday 700 790 (Some before_class)
+              (Some (meeting "B" "Upson Hall 142" 790 850)))) );
     ( "a slot of exactly short_break_minutes is not short" >:: fun _ ->
+      let finish = 700 + Planner.short_break_minutes in
       assert_equal None
         (Planner.allowed_regions
-           (slot Schedule.Monday 700
-              (700 + Planner.short_break_minutes)
-              (Some ives) (Some upson))) );
+           (slot Schedule.Monday 700 finish (Some before_class)
+              (Some (meeting "B" "Upson Hall 142" finish (finish + 60))))) );
     ( "a short slot between two Central classes allows only Central" >:: fun _ ->
       assert_equal (Some [ Navigation.Central ])
         (Planner.allowed_regions
-           (slot Schedule.Monday 685 730 (Some upson) (Some ives))) );
+           (slot Schedule.Monday 700 730 (Some before_class)
+              (Some (meeting "B" "Upson Hall 142" 730 790)))) );
   ]
 
 (** [check_slots schedule] fails unless every slot from [find_meal_slots]
