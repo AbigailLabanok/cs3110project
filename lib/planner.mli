@@ -6,6 +6,11 @@ type meal_slot = {
   after : Schedule.class_meeting option;
 }
 
+val meal_periods : (string * Schedule.time * Schedule.time) list
+(** [meal_periods] is a list of tuples of the form
+    [(name, start_time, end_time)] representing the three meal periods:
+    breakfast, lunch, and dinner. *)
+
 val short_break_minutes : int
 (** A slot shorter than this many minutes is a short break. *)
 
