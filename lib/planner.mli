@@ -1,3 +1,6 @@
+(** The planner module handles functionality of determining meal slots and valid
+    eateries for meal periods during those slots. *)
+
 type meal_slot = {
   day : Schedule.weekday;
   start_time : Schedule.time;
@@ -5,6 +8,9 @@ type meal_slot = {
   before : Schedule.class_meeting option;
   after : Schedule.class_meeting option;
 }
+(** [meal_slot] represents a time in the schedule that is viable to have a meal.
+    It contains the day, start time, end time, class before it, and class after
+    it (if any for both). *)
 
 val meal_periods : (string * Schedule.time * Schedule.time) list
 (** [meal_periods] is a list of tuples of the form

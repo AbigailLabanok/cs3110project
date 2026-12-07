@@ -1,15 +1,21 @@
+(** The navigation module handles representation and handling of locations. *)
+
+(** [region] represents the four main areas on campus. *)
 type region =
   | North
   | West
   | Central
   | Collegetown
 
+(** [region_name] is the display name of a region, e.g. ["North"]. *)
 let region_name = function
   | North -> "North"
   | West -> "West"
   | Central -> "Central"
   | Collegetown -> "Collegetown"
 
+(** [buildings] is a list of all the buildings you can have classes in on
+    campus. *)
 let buildings =
   [
     ("ives hall", Central);
@@ -74,6 +80,9 @@ let matches_building loc name =
   let n = String.length name in
   String.starts_with ~prefix:name loc && (String.length loc = n || loc.[n] = ' ')
 
+(** [region_of_location location] maps a class location like ["Ives Hall 305"]
+    to a region by its building name, ignoring case and surrounding spaces.
+    Returns [None] for unknown buildings and online classes. *)
 let region_of_location location =
   let loc = String.lowercase_ascii (String.trim location) in
   List.find_map

@@ -1,3 +1,6 @@
+(** The eatery module handles representation of eateries. *)
+
+(** [eatery_type] represents the different kinds of eateries on campus. *)
 type eatery_type =
   | Dining_hall
   | Cafe
@@ -9,6 +12,9 @@ type eatery = {
   kind : eatery_type;
   hours : (Schedule.weekday list * Schedule.time * Schedule.time) list;
 }
+(** [eatery] represents a specific eatery, giving it name, the region on campus
+    its located in (like North or West), the eatery_type and the hours its open.
+*)
 
 val get_eatery_type : eatery_type -> string
 (** The display name of an eatery type, e.g. ["Dining hall"]. *)

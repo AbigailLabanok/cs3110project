@@ -1,5 +1,8 @@
+(** The eatery module handles representation of eateries. *)
+
 open Schedule
 
+(** [eatery_type] represents the different kinds of eateries on campus. *)
 type eatery_type =
   | Dining_hall
   | Cafe
@@ -11,7 +14,12 @@ type eatery = {
   kind : eatery_type;
   hours : (weekday list * time * time) list;
 }
+(** [eatery] represents a specific eatery, giving it name, the region on campus
+    its located in (like North or West), the eatery_type and the hours its open.
+*)
 
+(** [get_eatery_type] is the display name of an eatery type, e.g.
+    ["Dining hall"]. *)
 let get_eatery_type = function
   | Dining_hall -> "Dining hall"
   | Cafe -> "Cafe"
@@ -27,6 +35,7 @@ let fri_sat = [ Friday; Saturday ]
 let mon_to_sat = Saturday :: weekdays_only
 let sun_to_thu = Sunday :: mon_to_thu
 
+(** [eateries] is every eatery the planner can choose from. *)
 let eateries =
   Navigation.
     [
@@ -304,7 +313,10 @@ let eateries =
       };
     ]
 
-let is_open e day t =
+(** [is_open e day t] is whether some [(days, opens, closes)] in [e.hours] has
+    [day] in [days] and [opens <= t < closes]. *)
+let is_open eatery day time =
   List.exists
-    (fun (days, opens, closes) -> List.mem day days && opens <= t && t < closes)
-    e.hours
+    (fun (days, opens, closes) ->
+      List.mem day days && opens <= time && time < closes)
+    eatery.hours
