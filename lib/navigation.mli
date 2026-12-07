@@ -1,3 +1,6 @@
+(** The navigation module handles representation and handling of locations. *)
+
+(** [region] represents the four main areas on campus. *)
 type region =
   | North
   | West

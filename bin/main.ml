@@ -1,5 +1,9 @@
 open BigRedMealPlanner
 
+(** [ask_for_schedule ()] runs a program that gives terminal output asking the
+    user for a .ics file path to parse. If none is given or one that doesn't
+    exist is given, then the program returns an error message, loops, and asks
+    the user for a valid .ics file again. *)
 let rec ask_for_schedule () =
   let file = Terminal.ask_user "Enter your .ics file path:" in
   try Ics_parser.parse_file file

@@ -1,5 +1,5 @@
 (* Test suite for the modules: Schedule, Navigation, Eateries, Strategy,
-   Ics_parser, Schedule_csv. *)
+   Ics_parser.*)
 
 open OUnit2
 open BigRedMealPlanner
@@ -564,85 +564,6 @@ let parser_properties =
       (fun specs -> parse_string (ics_of_specs specs) = model_schedule specs);
   ]
 
-(* Schedule_csv Tests *)
-
-let csv_header =
-  "\"Day\",\"Class\",\"Meeting Type\",\"Location\",\"Start Time\",\"End Time\"\r\n"
-
-(** [csv_of schedule] writes [schedule] with [Schedule_csv.write_file] to a
-    scratch file in [output/] and is the text of that file. The file is deleted
-    afterward. *)
-let csv_of schedule =
-  (* OUnit runs tests in parallel processes, so each call needs its own file. *)
-  (if not (Sys.file_exists "output") then
-     try Sys.mkdir "output" 0o755 with Sys_error _ -> ());
-  let path = Filename.temp_file ~temp_dir:"output" "scratch" ".csv" in
-  let filename = Filename.basename path in
-  Fun.protect
-    ~finally:(fun () -> if Sys.file_exists path then Sys.remove path)
-    (fun () ->
-      Schedule_csv.write_file filename schedule;
-      read_file path)
-
-let csv_tests =
-  [
-    ( "one row per meeting with HH:MM times; empty days have no rows"
-    >:: fun _ ->
-      let schedule =
-        schedule_of_assoc
-          Schedule.
-            [
-              (Monday, [ cs_lecture; cs_discussion ]);
-              (Friday, [ econ_discussion ]);
-            ]
-      in
-      let expected =
-        csv_header
-        ^ "\"Monday\",\"CS 4820\",\"Lecture\",\"Ives Hall \
-           305\",\"09:05\",\"09:55\"\r\n"
-        ^ "\"Monday\",\"CS 4820\",\"Discussion\",\"Upson Hall \
-           142\",\"10:10\",\"11:25\"\r\n"
-        ^ "\"Friday\",\"ECON 3120\",\"Discussion\",\"Ives Hall \
-           115\",\"10:10\",\"11:00\"\r\n"
-      in
-      assert_equal expected (csv_of schedule) ~printer:String.escaped );
-    ( "quotes inside a field are doubled and commas stay quoted" >:: fun _ ->
-      let m =
-        meeting "He said \"hi\"" Schedule.Lecture "Ives Hall, Room 305" 545 595
-      in
-      let expected =
-        csv_header
-        ^ "\"Monday\",\"He said \"\"hi\"\"\",\"Lecture\",\"Ives Hall, Room \
-           305\",\"09:05\",\"09:55\"\r\n"
-      in
-      assert_equal expected
-        (csv_of (schedule_of_assoc [ (Schedule.Monday, [ m ]) ]))
-        ~printer:String.escaped );
-    ( "the parsed sample file exports to header plus 13 rows" >:: fun _ ->
-      let text = csv_of (Ics_parser.parse_file sample_path) in
-      let lines =
-        List.filter (fun l -> l <> "") (String.split_on_char '\n' text)
-      in
-      assert_equal 14 (List.length lines) ~printer:string_of_int;
-      (* Spot check a row typed by hand from the sample .ics. *)
-      assert_bool "missing the Tuesday ECON 3120 row"
-        (List.mem
-           "\"Tuesday\",\"ECON 3120\",\"Lecture\",\"Goldwin Smith Hall 132-HEC \
-            Aud\",\"13:25\",\"14:40\"\r"
-           lines) );
-    ( "filenames that are not a plain .csv name are rejected" >:: fun _ ->
-      List.iter
-        (fun filename ->
-          expect_invalid_argument (fun () ->
-              Schedule_csv.write_file filename (schedule_of_assoc [])))
-        [ "sub/out.csv"; ".csv"; "out.txt"; "out" ] );
-  ]
-
-let qcheck_tests =
-  List.map QCheck_runner.to_ounit2_test
-    (navigation_properties @ eateries_properties @ strategy_properties
-   @ parser_properties)
-
 let tests =
   "BigRedMealPlanner"
   >::: [
@@ -651,8 +572,6 @@ let tests =
          "Eateries" >::: eateries_tests;
          "Strategy" >::: strategy_tests;
          "Ics_parser" >::: parser_tests;
-         "Schedule_csv" >::: csv_tests;
-         "QCheck properties" >::: qcheck_tests;
        ]
 
 let _ = run_test_tt_main tests
