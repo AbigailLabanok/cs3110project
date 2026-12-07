@@ -1,3 +1,8 @@
+(** The meal strategies a student can choose from. Each strategy saves one or
+    two payment methods by allowing only the eatery types that use the other
+    payment methods: dining halls take swipes, cafes take BRBs and off-campus
+    eateries take cash. *)
+
 open Eateries
 
 type t = {
@@ -5,9 +10,14 @@ type t = {
   description : string;
   valid : eatery_type list;
 }
+(** A strategy with its [name] as the user types it, a [description] shown to
+    the user, and the eatery types it allows, [valid]. *)
 
+(** [filter s eateries] is the eateries in [eateries] whose type is in
+    [s.valid], in their original order. *)
 let filter s eateries = List.filter (fun e -> List.mem e.kind s.valid) eateries
 
+(** [save_brbs] saves BRBs. Valid: dining halls and off-campus eateries. *)
 let save_brbs =
   {
     name = "save-brbs";
@@ -15,6 +25,7 @@ let save_brbs =
     valid = [ Dining_hall; Off_campus ];
   }
 
+(** [save_cash] saves cash. Valid: dining halls and cafes. *)
 let save_cash =
   {
     name = "save-cash";
@@ -22,6 +33,7 @@ let save_cash =
     valid = [ Dining_hall; Cafe ];
   }
 
+(** [save_swipes] saves meal swipes. Valid: cafes and off-campus eateries. *)
 let save_swipes =
   {
     name = "save-swipes";
@@ -29,6 +41,8 @@ let save_swipes =
     valid = [ Cafe; Off_campus ];
   }
 
+(** [save_brbs_and_swipes] saves BRBs and meal swipes. Valid: off-campus
+    eateries only. *)
 let save_brbs_and_swipes =
   {
     name = "save-brbs-and-swipes";
@@ -36,6 +50,7 @@ let save_brbs_and_swipes =
     valid = [ Off_campus ];
   }
 
+(** [save_brbs_and_cash] saves BRBs and cash. Valid: dining halls only. *)
 let save_brbs_and_cash =
   {
     name = "save-brbs-and-cash";
@@ -43,6 +58,7 @@ let save_brbs_and_cash =
     valid = [ Dining_hall ];
   }
 
+(** [save_cash_and_swipes] saves cash and meal swipes. Valid: cafes only. *)
 let save_cash_and_swipes =
   {
     name = "save-cash-and-swipes";
@@ -50,6 +66,7 @@ let save_cash_and_swipes =
     valid = [ Cafe ];
   }
 
+(** [all] is every strategy, in the order to list them to the user. *)
 let all =
   [
     save_brbs;
@@ -60,6 +77,8 @@ let all =
     save_cash_and_swipes;
   ]
 
+(** [of_name n] is the strategy in [all] whose [name] is [n], ignoring case and
+    surrounding spaces, or [None] if there is none. *)
 let of_name n =
   let n = String.lowercase_ascii (String.trim n) in
   List.find_opt (fun s -> s.name = n) all

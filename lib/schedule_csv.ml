@@ -1,18 +1,22 @@
+(** Writing a weekly schedule to a CSV file. *)
+
 open Schedule
 
-(** [escape field] quotes a CSV field and doubles any embedded quotes. *)
+(** [escape field] is [field] wrapped in double quotes, with every double quote
+    inside [field] doubled. *)
 let escape field =
   "\"" ^ String.concat "\"\"" (String.split_on_char '"' field) ^ "\""
 
-(** [write_row channel fields] writes one escaped CSV row to [channel]. *)
+(** [write_row channel fields] writes [fields] to [channel] as one CSV row,
+    escaping each field and ending the row with a CRLF line break. *)
 let write_row channel fields =
   output_string channel (String.concat "," (List.map escape fields) ^ "\r\n")
 
 (** [write_file filename schedule] writes one CSV row per meeting to
     [output/filename], creating the directory or replacing the file as needed.
-    Empty days have no rows. Requires a valid, sorted weekly schedule.
-    Raises [Invalid_argument] unless [filename] is a plain filename ending in
-    [.csv], and [Sys_error] for file errors. *)
+    Empty days have no rows. Requires a valid, sorted weekly schedule. Raises
+    [Invalid_argument] unless [filename] is a plain filename ending in [.csv],
+    and [Sys_error] for file errors. *)
 let write_file filename schedule =
   if
     Filename.basename filename <> filename
