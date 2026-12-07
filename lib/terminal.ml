@@ -16,6 +16,19 @@ let ask_user question =
   flush stdout;
   read_line ()
 
+(** [ask_strategy ()] lists every strategy and asks the user to choose one,
+    asking again until the user enters a valid strategy name. *)
+let rec ask_strategy () =
+  print_endline "Meal strategies:";
+  List.iter
+    (fun s -> Printf.printf "- %s: %s\n" s.Strategy.name s.Strategy.description)
+    Strategy.all;
+  match Strategy.of_name (ask_user "Enter a strategy:") with
+  | Some s -> s
+  | None ->
+      print_endline "Unknown strategy, please try again.";
+      ask_strategy ()
+
 (** [missing_meal_periods schedule slots] returns a list of all the meal periods
     (breakfast, lunch, and dinner) where there is not suitable meal slot
     throughout the whole week. *)
@@ -46,7 +59,7 @@ let meal_period_name slot =
   | Some (name, _, _) -> String.capitalize_ascii name
   | None -> invalid_arg "Meal slot does not fall within any meal period"
 
-let display_meal_plan schedule slots =
+let display_meal_plan schedule strategy slots =
   print_endline "";
   print_endline "Your Suggested Meal Plan:";
 
@@ -85,7 +98,9 @@ let display_meal_plan schedule slots =
               c.Schedule.location
         | None -> ());
 
-        let eateries = Planner.allowed_eateries slot in
+        let eateries =
+          Strategy.filter strategy (Planner.allowed_eateries slot)
+        in
 
         print_endline "Suggested eateries:";
 
