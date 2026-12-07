@@ -15,8 +15,8 @@ let minimum_meal_slot = 40
 let meal_periods =
   [
     ("breakfast", 7 * 60, 10 * 60);
-    ("lunch", 11 * 60, 15 * 60);
-    ("dinner", 16 * 60, 21 * 60);
+    ("lunch", 10 * 60, 15 * 60);
+    ("dinner", 15 * 60, 21 * 60);
   ]
 
 (** [slot_length slot] returns the amount of time, in minutes, from the start to
@@ -36,12 +36,21 @@ let class_region meeting =
 let add_region region regions =
   if List.mem region regions then regions else region :: regions
 
+(** [full_class_gap_length slot] returns the full gap between two neighboring
+    classes if both are present rather than just the part inside the meal
+    period. Otherwise, it returns [slot_length slot]. *)
+let full_class_gap_length slot =
+  match (slot.before, slot.after) with
+  | Some before, Some after ->
+      after.Schedule.start_time - before.Schedule.end_time
+  | _ -> slot_length slot
+
 (** [allowed_regions slot] is [None] (anywhere) if [slot] is not a short break
     or has no class before or after it. Otherwise it is [Some regions], where
     [regions] is the [class_region] of [slot.before] and [slot.after], whichever
     exist, without duplicates. *)
 let allowed_regions slot =
-  if slot_length slot >= short_break_minutes then None
+  if full_class_gap_length slot >= short_break_minutes then None
   else
     match (slot.before, slot.after) with
     | None, None -> None
