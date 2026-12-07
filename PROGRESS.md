@@ -76,15 +76,19 @@ Run everything from the project root:
 `dune test` runs two kinds of tests and should finish with `Ran: X tests ...
 OK`:
 
-- **OUnit/QCheck** (`test/test_BigRedMealPlanner.ml` and `test/test_planner.ml`): unit tests and property
-  tests (QCheck) of `Schedule`, `Navigation`, `Eateries`, `Strategy`, `Ics_parser` and
-  `Schedule_csv`.
-- **Cram** (`test/cli.t`): runs `bin/main.exe` on the sample schedule and
-  checks the CSV and the error messages.
+- **OUnit/QCheck** (`test/test_BigRedMealPlanner.ml` and `test/test_planner.ml`): unit tests and property tests (QCheck) of `Schedule`, `Navigation`, `Eateries`, `Strategy`, `Ics_parser`, `Planner`, and `Schedule_csv`.
+- **Cram** (`test/cli.t`): runs `bin/main.exe` on the sample schedule with the
+  path and strategy typed in, and checks the CSV, all 24 meal slots, the
+  strategy prompt, the "pack a lunch" message, and the retry on invalid files.
 
-To test coverage, run the following commands:
+To test coverage (of OUnit and QCheck tests), run the following commands:
 
-    rm -f bisect*.coverage
-    dune test --instrument-with bisect_ppx --force
+    rm -f bisect*.coverage test/bisect*.coverage
+    cd test
+    dune exec --instrument-with bisect_ppx ./test_BigRedMealPlanner.exe
+    dune exec --instrument-with bisect_ppx ./test_planner.exe
+    mv bisect*.coverage ..
+    cd ..
     bisect-ppx-report html
 
+Then open _coverage/index.html in a browser.

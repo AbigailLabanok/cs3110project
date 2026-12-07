@@ -159,6 +159,50 @@ let find_slot_tests =
               (Planner.find_meal_slots tight))) );
   ]
 
+(** [monday_times meetings] is the [(start, finish)] of each Monday meal slot
+    for a schedule whose only classes are [meetings] on Monday. *)
+let monday_times meetings =
+  Planner.find_meal_slots (schedule_of_assoc [ (Schedule.Monday, meetings) ])
+  |> List.filter (fun s -> s.Planner.day = Schedule.Monday)
+  |> List.map (fun s -> (s.Planner.start_time, s.Planner.end_time))
+
+(** [string_of_times times] is [times] printed as [(start, finish)] pairs. *)
+let string_of_times times =
+  String.concat "; "
+    (List.map (fun (a, b) -> Printf.sprintf "(%d, %d)" a b) times)
+
+(* Meal periods are breakfast 420-600, lunch 600-900 and dinner 900-1260
+   minutes, and a slot needs at least 40 minutes. Expected slots are worked out
+   by hand from those periods. *)
+let period_cases =
+  [
+    ( "a class across breakfast and lunch splits the day",
+      [ meeting "A" "Ives Hall 305" 540 630 ],
+      [ (420, 540); (630, 900); (900, 1260) ] );
+    ( "a class filling the lunch period leaves no lunch slot",
+      [ meeting "A" "Ives Hall 305" 600 900 ],
+      [ (420, 600); (900, 1260) ] );
+    ( "a class across lunch and dinner splits the day",
+      [ meeting "A" "Ives Hall 305" 840 960 ],
+      [ (420, 600); (600, 840); (960, 1260) ] );
+    ( "a class after lunch ends still leaves the whole lunch period",
+      [ meeting "A" "Ives Hall 305" 1000 1060 ],
+      [ (420, 600); (600, 900); (900, 1000); (1060, 1260) ] );
+    ( "overlapping classes block time until the later one ends",
+      [
+        meeting "A" "Ives Hall 305" 600 700;
+        meeting "B" "Upson Hall 142" 650 720;
+      ],
+      [ (420, 600); (720, 900); (900, 1260) ] );
+  ]
+
+let period_tests =
+  List.map
+    (fun (label, meetings, expected) ->
+      label >:: fun _ ->
+      assert_equal expected (monday_times meetings) ~printer:string_of_times)
+    period_cases
+
 let eatery_tests =
   [
     ( "allowed_eateries is non-empty for a noon slot" >:: fun _ ->
@@ -173,6 +217,7 @@ let suite =
          "slots and regions" >::: slot_tests;
          "regions" >::: region_tests;
          "find_meal_slots" >::: find_slot_tests;
+         "meal periods" >::: period_tests;
          "allowed_eateries" >::: eatery_tests;
        ]
 
