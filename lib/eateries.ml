@@ -313,8 +313,8 @@ let eateries =
       };
     ]
 
-(** [is_open e day t] is whether some [(days, opens, closes)] in [e.hours] has
-    [day] in [days] and [opens <= t < closes]. *)
+(** [is_open eatery day time] is whether some [(days, opens, closes)] in
+    [e.hours] has [day] in [days] and [opens <= t < closes]. *)
 let is_open eatery day time =
   List.exists
     (fun (days, opens, closes) ->

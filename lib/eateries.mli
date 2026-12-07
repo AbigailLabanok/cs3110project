@@ -23,5 +23,5 @@ val eateries : eatery list
 (** Every eatery the planner can choose from. *)
 
 val is_open : eatery -> Schedule.weekday -> Schedule.time -> bool
-(** [is_open e day t] is whether some [(days, opens, closes)] in [e.hours] has
-    [day] in [days] and [opens <= t < closes]. *)
+(** [is_open eatery day time] is whether some [(days, opens, closes)] in
+    [e.hours] has [day] in [days] and [opens <= t < closes]. *)
