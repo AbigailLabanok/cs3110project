@@ -30,13 +30,6 @@ let with_temp_file contents f =
     file containing [contents]. *)
 let parse_string contents = with_temp_file contents Ics_parser.parse_file
 
-(** [read_file path] is the entire contents of the file at [path]. *)
-let read_file path =
-  let channel = open_in_bin path in
-  Fun.protect
-    ~finally:(fun () -> close_in_noerr channel)
-    (fun () -> really_input_string channel (in_channel_length channel))
-
 (** [expect_invalid_argument f] passes if [f ()] raises [Invalid_argument] and
     fails otherwise. *)
 let expect_invalid_argument f =
@@ -59,10 +52,18 @@ let schedule_of_assoc assoc =
 
 let schedule_tests =
   [
-    ( "format_time pads and covers the day's range" >:: fun _ ->
+    ( "format_time writes 12-hour AM/PM times" >:: fun _ ->
       assert_equal
-        [ "00:00"; "01:00"; "09:05"; "14:55"; "23:59" ]
-        (List.map Schedule.format_time [ 0; 60; 545; 895; 1439 ])
+        [
+          "12:00 AM";
+          "1:00 AM";
+          "9:05 AM";
+          "12:00 PM";
+          "1:00 PM";
+          "2:55 PM";
+          "11:59 PM";
+        ]
+        (List.map Schedule.format_time [ 0; 60; 545; 720; 780; 895; 1439 ])
         ~printer:string_of_string_list );
     ( "day_name of every day" >:: fun _ ->
       assert_equal
@@ -93,6 +94,13 @@ let region_cases =
     ("unknown building", "Atlantis Hall 1", None);
     ("online class", "Online", None);
     ("a longer word that starts with a building name", "Ives Hallway 3", None);
+    ("a North Campus building", "Helen Newman Hall 101", Some Navigation.North);
+    ( "the community center on North Campus",
+      "Robert Purcell Community Center",
+      Some Navigation.North );
+    ( "a West Campus building",
+      "Noyes Community Recreation Center",
+      Some Navigation.West );
   ]
 
 (** [make_region_test (label, location, expected)] is a test that
@@ -318,8 +326,7 @@ let strategy_properties =
 
 (* Ics_parser Tests*)
 
-(* Locations in the sample file. If the parser is changed to keep only the
-   building name (dropping room numbers), update these constants. *)
+(* Locations in the sample file. *)
 let loc_ives_305 = "Ives Hall 305"
 let loc_upson_142 = "Upson Hall 142"
 let loc_rock_103 = "Rockefeller Hall 103"
@@ -564,6 +571,11 @@ let parser_properties =
       (fun specs -> parse_string (ics_of_specs specs) = model_schedule specs);
   ]
 
+let qcheck_tests =
+  List.map QCheck_runner.to_ounit2_test
+    (navigation_properties @ eateries_properties @ strategy_properties
+   @ parser_properties)
+
 let tests =
   "BigRedMealPlanner"
   >::: [
@@ -572,6 +584,7 @@ let tests =
          "Eateries" >::: eateries_tests;
          "Strategy" >::: strategy_tests;
          "Ics_parser" >::: parser_tests;
+         "Properties" >::: qcheck_tests;
        ]
 
 let _ = run_test_tt_main tests
