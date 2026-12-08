@@ -26,15 +26,6 @@ opam install dune ounit2 qcheck bisect_ppx
 The project needs dune 3.24 or newer. `ounit2` and `qcheck` are only needed to
 run the tests, and `bisect_ppx` is only needed for the coverage report.
 
-## Getting the code
-
-```sh
-git clone https://github.com/AbigailLabanok/cs3110project.git
-cd cs3110project
-```
-
-Run every command below from this `cs3110project` folder (the project root).
-
 ## Data
 
 No extra data, accounts or external services are needed. However, if you want to try this on your own schedule, download your schedule from https://classes.cornell.edu/scheduler by pressing share on the menu on the right, then press the button labelled 'iCal Download'. You should receive a .ics file, which you should add to the project file. 

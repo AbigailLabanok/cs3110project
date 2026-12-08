@@ -17,8 +17,8 @@ type meeting_type =
   | Discussion
   | Seminar
   | Other of string
-      (** The kind of a class meeting. [Other s] is any kind not listed, named
-          [s]. *)
+      (** The kind of a class meeting. [Other name] is any kind not listed,
+          named [name]. *)
 
 type class_meeting = {
   name : string;
@@ -48,8 +48,8 @@ let day_name = function
   | Saturday -> "Saturday"
   | Sunday -> "Sunday"
 
-(** [meeting_type_name kind] is the display name of [kind]. [Other s] is
-    displayed as [s]. *)
+(** [meeting_type_name kind] is the display name of [kind]. [Other name] is
+    displayed as [name]. *)
 let meeting_type_name = function
   | Lecture -> "Lecture"
   | Discussion -> "Discussion"
