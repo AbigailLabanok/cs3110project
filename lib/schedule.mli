@@ -1,5 +1,6 @@
 (** The types used to represent a student's weekly class schedule. *)
 
+(** A day of the week. *)
 type weekday =
   | Monday
   | Tuesday
@@ -7,18 +8,17 @@ type weekday =
   | Thursday
   | Friday
   | Saturday
-  | Sunday  (** A day of the week. *)
+  | Sunday
 
 type time = int
 (** Minutes since midnight, from 0 through 1439. *)
 
+(** The kind of a class meeting. [Other s] is any kind not listed, named [s]. *)
 type meeting_type =
   | Lecture
   | Discussion
   | Seminar
   | Other of string
-      (** The kind of a class meeting. [Other s] is any kind not listed, named
-          [s]. *)
 
 type class_meeting = {
   name : string;
