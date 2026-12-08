@@ -30,18 +30,6 @@ val ask_strategy : unit -> Strategy.t
 (** [ask_strategy ()] lists every strategy and asks the user to choose one,
     asking again until the user enters a valid strategy name. *)
 
-val display_meal_plan :
-  Schedule.weekly_schedule -> Strategy.t -> Planner.meal_slot list -> unit
-(** [display_meal_plan schedule strategy slots] prints the meal plan for
-    [slots]. It first prints a message recommending packing a meal for each day
-    of [schedule] and each meal period (breakfast, lunch or dinner) that has no
-    slot in [slots]. Then, for each slot in order, it prints the day, meal
-    period, available time, break length, the classes before and after it if
-    any, and up to five eateries from [Planner.allowed_eateries] that [strategy]
-    allows. Prints ["No meal times found."] if there are no slots and no missing
-    meal periods. Requires: every slot in [slots] lies within one of
-    [Planner.meal_periods]. *)
-
 val choose_meal_plan :
   Schedule.weekly_schedule ->
   Strategy.t ->
