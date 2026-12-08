@@ -51,110 +51,17 @@ let rec ask_strategy () =
       print_endline "Unknown strategy, please try again.";
       ask_strategy ()
 
-(** [missing_meal_periods schedule slots] returns a list of all the meal periods
-    (breakfast, lunch, and dinner) where there is not suitable meal slot
-    throughout the whole week. *)
-let missing_meal_periods schedule slots =
-  List.concat_map
-    (fun (day, meetings) ->
-      Planner.meal_periods
-      |> List.filter_map (fun (meal, start_time, end_time) ->
-          let has_slot =
-            List.exists
-              (fun slot ->
-                slot.Planner.day = day
-                && slot.Planner.start_time >= start_time
-                && slot.Planner.end_time <= end_time)
-              slots
-          in
-          if has_slot then None else Some (meal, day)))
-    schedule
-
-(** [meal_period_name slot] is the capitalized name of the meal period in
-    [Planner.meal_periods] that [slot] lies within, such as ["Lunch"]. Raises
-    [Invalid_argument] if [slot] does not lie within any meal period. *)
-let meal_period_name slot =
-  match
-    List.find_opt
-      (fun (_, start_time, end_time) ->
-        slot.Planner.start_time >= start_time
-        && slot.Planner.end_time <= end_time)
-      Planner.meal_periods
-  with
-  | Some (name, _, _) -> String.capitalize_ascii name
-  | None -> invalid_arg "Meal slot does not fall within any meal period"
-
+(** [take n lst] is the first [n] elements of [lst], or all of [lst] if it has
+    fewer than [n] elements. Requires: [n >= 0]. *)
 let rec take n lst =
   match (n, lst) with
   | 0, _ | _, [] -> []
   | n, x :: xs -> x :: take (n - 1) xs
 
-(** [display_meal_plan schedule strategy slots] prints the meal plan for
-    [slots]. It first prints a message recommending packing a meal for each day
-    of [schedule] and each meal period (breakfast, lunch or dinner) that has no
-    slot in [slots]. Then, for each slot in order, it prints the day, meal
-    period, available time, break length, the classes before and after it if
-    any, and up to five eateries from [Planner.allowed_eateries] that [strategy]
-    allows. Prints ["No meal times found."] if there are no slots and no missing
-    meal periods. Requires: every slot in [slots] lies within one of
-    [Planner.meal_periods]. *)
-let display_meal_plan schedule strategy slots =
-  print_endline "";
-  print_endline "Your Suggested Meal Plan:";
-
-  let missing = missing_meal_periods schedule slots in
-  List.iter
-    (fun (meal, day) ->
-      Printf.printf
-        "No meal time slots were found for %s on %s. We recommend packing a %s \
-         to bring with you!\n"
-        meal (Schedule.day_name day) meal)
-    missing;
-
-  if slots = [] && missing = [] then print_endline "No meal times found."
-  else
-    List.iter
-      (fun slot ->
-        let day = Schedule.day_name slot.Planner.day in
-        let start_time = Schedule.format_time slot.Planner.start_time in
-        let end_time = Schedule.format_time slot.Planner.end_time in
-        let duration = Planner.slot_length slot in
-        let meal_period = meal_period_name slot in
-
-        Printf.printf "\n%s - %s\n" day meal_period;
-        Printf.printf "Available time: %s - %s\n" start_time end_time;
-        Printf.printf "Break length: %d minutes\n" duration;
-
-        (match slot.Planner.before with
-        | Some c ->
-            Printf.printf "Previous class: %s (%s)\n" c.Schedule.name
-              c.Schedule.location
-        | None -> ());
-
-        (match slot.Planner.after with
-        | Some c ->
-            Printf.printf "Next class: %s (%s)\n" c.Schedule.name
-              c.Schedule.location
-        | None -> ());
-
-        let eateries =
-          Strategy.filter strategy (Planner.allowed_eateries slot)
-        in
-
-        print_endline "\nSuggested eateries:";
-
-        if eateries = [] then print_endline "No available eateries found."
-        else
-          List.iter
-            (fun eatery ->
-              Printf.printf "- %s (%s)\n" eatery.Eateries.name
-                (Navigation.region_name eatery.Eateries.region))
-            (take 5 eateries))
-      slots
-
 (** [ask_choice question options allow_skip] asks the user for an input to a
-    question. Returns [Some option] if the user inputs a valid input and [None]
-    if invalid.*)
+    question. Returns [Some option] if the user inputs a valid input and returns
+    [None] if the user enters 0 and [allow_skip] is [true]. Otherwise, prints an
+    error and asks again. *)
 let rec ask_choice question options allow_skip =
   match int_of_string_opt (ask_user question) with
   | Some 0 when allow_skip -> None

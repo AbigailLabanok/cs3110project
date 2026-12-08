@@ -56,8 +56,8 @@ let meeting_type_name = function
   | Seminar -> "Seminar"
   | Other name -> name
 
-(** [format_time time] is [time] written as AM/PM time in the form ["HH:MM"],
-    such as ["09:05"]. Requires: [0 <= time < 1440]. *)
+(** [format_time time] is [time] written as a 12-hour time with AM or PM, such
+    as ["9:05 AM"] or ["1:10 PM"]. Requires: [0 <= time < 1440]. *)
 let format_time time =
   let hour = time / 60 in
   let minute = time mod 60 in

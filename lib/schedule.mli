@@ -45,5 +45,5 @@ val meeting_type_name : meeting_type -> string
     displayed as [s]. *)
 
 val format_time : time -> string
-(** [format_time time] is [time] written as a 24-hour time in the form
-    ["HH:MM"], such as ["09:05"]. Requires: [0 <= time < 1440]. *)
+(** [format_time time] is [time] written as a 12-hour time with AM or PM, such
+    as ["9:05 AM"] or ["1:10 PM"]. Requires: [0 <= time < 1440]. *)
