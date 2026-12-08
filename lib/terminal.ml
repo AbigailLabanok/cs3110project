@@ -1,5 +1,21 @@
 (** Printing messages to the user and reading their input in the terminal. *)
 
+(** Represents the users choice for time slots, and places. [Selected] contains
+    the time slot and eatery. [Skipped] shows if the user skips a meal [Packed]
+    shows if no options are available.*)
+type meal_choice =
+  | Selected of Planner.meal_slot * Eateries.eatery
+  | Skipped
+  | Packed
+
+type planned_meal = {
+  day : Schedule.weekday;
+  meal : string;
+  choice : meal_choice;
+}
+(** [planned_meal] represents a completed meal, which includes the day, the type
+    of meal period it is, and meal_choice chosen by the user for that meal. *)
+
 (** [welcome_msg ()] prints the program's title and a one-line description. *)
 let welcome_msg () =
   print_endline "CORNELL MEAL PLANNER";
@@ -22,10 +38,8 @@ let ask_user question =
   flush stdout;
   read_line ()
 
-(** [ask_strategy ()] prints every strategy in [Strategy.all] with its
-    description and asks the user to choose one by name, asking again until the
-    name matches a strategy. Returns the chosen strategy. Raises [End_of_file]
-    if the input ends before a valid name is entered. *)
+(** [ask_strategy ()] lists every strategy and asks the user to choose one,
+    asking again until the user enters a valid strategy name. *)
 let rec ask_strategy () =
   print_endline "Meal strategies:";
   List.iter
@@ -37,10 +51,9 @@ let rec ask_strategy () =
       print_endline "Unknown strategy, please try again.";
       ask_strategy ()
 
-(** [missing_meal_periods schedule slots] is every [(meal, day)] pair, for each
-    day in [schedule] and each meal period in [Planner.meal_periods], such that
-    no slot in [slots] on [day] lies within that meal period. Pairs are in order
-    by day and then by meal period. *)
+(** [missing_meal_periods schedule slots] returns a list of all the meal periods
+    (breakfast, lunch, and dinner) where there is not suitable meal slot
+    throughout the whole week. *)
 let missing_meal_periods schedule slots =
   List.concat_map
     (fun (day, meetings) ->
@@ -70,6 +83,11 @@ let meal_period_name slot =
   with
   | Some (name, _, _) -> String.capitalize_ascii name
   | None -> invalid_arg "Meal slot does not fall within any meal period"
+
+let rec take n lst =
+  match (n, lst) with
+  | 0, _ | _, [] -> []
+  | n, x :: xs -> x :: take (n - 1) xs
 
 (** [display_meal_plan schedule strategy slots] prints the meal plan for
     [slots]. It first prints a message recommending packing a meal for each day
@@ -123,13 +141,7 @@ let display_meal_plan schedule strategy slots =
           Strategy.filter strategy (Planner.allowed_eateries slot)
         in
 
-        print_endline "Suggested eateries:";
-
-        let rec take n lst =
-          match (n, lst) with
-          | 0, _ | _, [] -> []
-          | n, x :: xs -> x :: take (n - 1) xs
-        in
+        print_endline "\nSuggested eateries:";
 
         if eateries = [] then print_endline "No available eateries found."
         else
@@ -139,3 +151,112 @@ let display_meal_plan schedule strategy slots =
                 (Navigation.region_name eatery.Eateries.region))
             (take 5 eateries))
       slots
+
+(** [ask_choice question options allow_skip] asks the user for an input to a
+    question. Returns [Some option] if the user inputs a valid input and [None]
+    if invalid.*)
+let rec ask_choice question options allow_skip =
+  match int_of_string_opt (ask_user question) with
+  | Some 0 when allow_skip -> None
+  | Some n when n > 0 && n <= List.length options ->
+      Some (List.nth options (n - 1))
+  | _ ->
+      print_endline "\nInvalid choice. Please try again.";
+      ask_choice question options allow_skip
+
+(** [choose_slot slots] displays available time slots. Returns the time slot
+    selected or [None] if the user skips.*)
+let choose_slot slots =
+  print_endline "Available time slots:";
+  print_endline "0. Skip meal";
+
+  List.iteri
+    (fun i slot ->
+      Printf.printf "%d. %s - %s\n" (i + 1)
+        (Schedule.format_time slot.Planner.start_time)
+        (Schedule.format_time slot.Planner.end_time))
+    slots;
+
+  ask_choice "Choose a time slot:" slots true
+
+(** [choose_eatery strategy slot] displays options for the user to eat at.
+    Returns a [Selected] meal choice or [Packed] if no options are available.*)
+let choose_eatery strategy slot =
+  let eateries =
+    Strategy.filter strategy (Planner.allowed_eateries slot) |> take 5
+  in
+
+  if eateries = [] then (
+    print_endline "No available eateries found.";
+    Packed)
+  else (
+    print_endline "\nSuggested eateries:";
+
+    List.iteri
+      (fun i eatery ->
+        Printf.printf "%d. %s (%s)\n" (i + 1) eatery.Eateries.name
+          (Navigation.region_name eatery.Eateries.region))
+      eateries;
+
+    match ask_choice "Choose an eatery:" eateries false with
+    | Some eatery -> Selected (slot, eatery)
+    | None -> Skipped)
+
+(** [choose_meal_plan schedule strategy slots] asks the user to pick time slots
+    and places to eat. Returns the list of planned meals and choices.*)
+let choose_meal_plan schedule strategy slots =
+  List.concat_map
+    (fun (day, _) ->
+      List.map
+        (fun (meal, start_time, end_time) ->
+          Printf.printf "\n%s - %s\n" (Schedule.day_name day)
+            (String.capitalize_ascii meal);
+
+          let available_slots =
+            List.filter
+              (fun slot ->
+                slot.Planner.day = day
+                && slot.Planner.start_time >= start_time
+                && slot.Planner.end_time <= end_time)
+              slots
+          in
+
+          let choice =
+            if available_slots = [] then (
+              print_endline
+                "No available time slots. We recommend packing a meal.";
+              Packed)
+            else
+              match choose_slot available_slots with
+              | None -> Skipped
+              | Some slot -> choose_eatery strategy slot
+          in
+
+          { day; meal; choice })
+        Planner.meal_periods)
+    schedule
+
+(** [display_final_meal_plan plan] displays the user's final choices.*)
+let display_final_meal_plan plan =
+  print_endline "\nYOUR FINAL WEEKLY MEAL PLAN";
+
+  List.iter
+    (fun day ->
+      Printf.printf "\n%s\n" (Schedule.day_name day);
+
+      let meals = List.filter (fun meal -> meal.day = day) plan in
+
+      List.iter
+        (fun meal ->
+          Printf.printf "  %s: " (String.capitalize_ascii meal.meal);
+
+          match meal.choice with
+          | Selected (slot, eatery) ->
+              Printf.printf "%s - %s | %s\n"
+                (Schedule.format_time slot.Planner.start_time)
+                (Schedule.format_time slot.Planner.end_time)
+                eatery.Eateries.name
+          | Skipped -> print_endline "Skipped"
+          | Packed -> print_endline "Pack a meal")
+        meals)
+    Schedule.weekdays

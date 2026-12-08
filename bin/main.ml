@@ -22,7 +22,10 @@ let () =
   try
     let strategy = Terminal.ask_strategy () in
     let meal_slots = Planner.find_meal_slots schedule in
-    Terminal.display_meal_plan schedule strategy meal_slots
+
+    let meal_plan = Terminal.choose_meal_plan schedule strategy meal_slots in
+
+    Terminal.display_final_meal_plan meal_plan
   with Sys_error message | Invalid_argument message ->
     prerr_endline ("Error: " ^ message);
     exit 1

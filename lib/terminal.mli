@@ -1,5 +1,21 @@
 (** Printing messages to the user and reading their input in the terminal. *)
 
+(** Represents the users choice for time slots, and places. [Selected] contains
+    the time slot and eatery. [Skipped] shows if the user skips a meal [Packed]
+    shows if no options are available.*)
+type meal_choice =
+  | Selected of Planner.meal_slot * Eateries.eatery
+  | Skipped
+  | Packed
+
+type planned_meal = {
+  day : Schedule.weekday;
+  meal : string;
+  choice : meal_choice;
+}
+(** [planned_meal] represents a completed meal, which includes the day, the type
+    of meal period it is, and meal_choice chosen by the user for that meal. *)
+
 val welcome_msg : unit -> unit
 (** [welcome_msg ()] prints the program's title and a one-line description. *)
 
@@ -11,10 +27,8 @@ val ask_user : string -> string
     next line the user types. Raises [End_of_file] if there is no more input. *)
 
 val ask_strategy : unit -> Strategy.t
-(** [ask_strategy ()] prints every strategy in [Strategy.all] with its
-    description and asks the user to choose one by name, asking again until the
-    name matches a strategy. Returns the chosen strategy. Raises [End_of_file]
-    if the input ends before a valid name is entered. *)
+(** [ask_strategy ()] lists every strategy and asks the user to choose one,
+    asking again until the user enters a valid strategy name. *)
 
 val display_meal_plan :
   Schedule.weekly_schedule -> Strategy.t -> Planner.meal_slot list -> unit
@@ -27,3 +41,14 @@ val display_meal_plan :
     allows. Prints ["No meal times found."] if there are no slots and no missing
     meal periods. Requires: every slot in [slots] lies within one of
     [Planner.meal_periods]. *)
+
+val choose_meal_plan :
+  Schedule.weekly_schedule ->
+  Strategy.t ->
+  Planner.meal_slot list ->
+  planned_meal list
+(** [choose_meal_plan schedule strategy slots] asks the user to pick time slots
+    and places to eat. Returns the list of planned meals and choices.*)
+
+val display_final_meal_plan : planned_meal list -> unit
+(** [display_final_meal_plan plan] displays the user's final choices.*)

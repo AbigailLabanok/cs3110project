@@ -56,6 +56,11 @@ let meeting_type_name = function
   | Seminar -> "Seminar"
   | Other name -> name
 
-(** [format_time time] is [time] written as a 24-hour time in the form
-    ["HH:MM"], such as ["09:05"]. Requires: [0 <= time < 1440]. *)
-let format_time time = Printf.sprintf "%02d:%02d" (time / 60) (time mod 60)
+(** [format_time time] is [time] written as AM/PM time in the form ["HH:MM"],
+    such as ["09:05"]. Requires: [0 <= time < 1440]. *)
+let format_time time =
+  let hour = time / 60 in
+  let minute = time mod 60 in
+  let period = if hour < 12 then "AM" else "PM" in
+  let hour12 = if hour mod 12 = 0 then 12 else hour mod 12 in
+  Printf.sprintf "%d:%02d %s" hour12 minute period
