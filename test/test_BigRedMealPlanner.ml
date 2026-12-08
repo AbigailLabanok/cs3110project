@@ -52,10 +52,18 @@ let schedule_of_assoc assoc =
 
 let schedule_tests =
   [
-    ( "format_time pads and covers the day's range" >:: fun _ ->
+    ( "format_time writes 12-hour AM/PM times" >:: fun _ ->
       assert_equal
-        [ "00:00"; "01:00"; "09:05"; "14:55"; "23:59" ]
-        (List.map Schedule.format_time [ 0; 60; 545; 895; 1439 ])
+        [
+          "12:00 AM";
+          "1:00 AM";
+          "9:05 AM";
+          "12:00 PM";
+          "1:00 PM";
+          "2:55 PM";
+          "11:59 PM";
+        ]
+        (List.map Schedule.format_time [ 0; 60; 545; 720; 780; 895; 1439 ])
         ~printer:string_of_string_list );
     ( "day_name of every day" >:: fun _ ->
       assert_equal
@@ -318,8 +326,7 @@ let strategy_properties =
 
 (* Ics_parser Tests*)
 
-(* Locations in the sample file. If the parser is changed to keep only the
-   building name (dropping room numbers), update these constants. *)
+(* Locations in the sample file. *)
 let loc_ives_305 = "Ives Hall 305"
 let loc_upson_142 = "Upson Hall 142"
 let loc_rock_103 = "Rockefeller Hall 103"
